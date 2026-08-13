@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You — Profil Resmi Oluştur</title>
+<meta name="description" content="Tek bir selfie'den, gerçekten sana benzeyen profil fotoğrafları. Yapay zekâ destekli fotoğraf stüdyosu, cebinde.">
+
+<!-- Open Graph: paylaşıldığında linkin önizlemesi için. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="You — Profil Resmi Oluştur">
+<meta property="og:description" content="Tek bir selfie'den, gerçekten sana benzeyen profil fotoğrafları.">
+
+<style>
+  /* Palet doğrudan src/theme/colors.ts'ten alındı, böylece site ile
+     uygulama aynı görünüyor. Site her zaman koyu tema — uygulamanın
+     kendisi de öyle (app.json: userInterfaceStyle "dark"). */
+  :root {
+    --ground: #0a0a0d;
+    --surface: #17171b;
+    --border: #2a2a30;
+    --ink: #ffffff;
+    --ink-soft: #9a9aa2;
+    --ink-faint: #57575f;
+    --accent: #ff5a3c;
+    --gold: #f5c453;
+
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
+      "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--ground);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Üstten aşağı düşen sıcak ışık — uygulamanın açılış ekranındaki
+     turuncu parıltının aynısı. */
+  body::before {
+    content: '';
+    position: absolute;
+    top: -12rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(56rem, 140vw);
+    height: 40rem;
+    background: radial-gradient(ellipse at center, rgba(255, 90, 60, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .lines {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .lines::before,
+  .lines::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.10) 50%, transparent 100%);
+  }
+  .lines::before { left: 20%; }
+  .lines::after { right: 20%; }
+
+  .container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: clamp(2.5rem, 8vw, 5rem) 1.25rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo {
+    font-size: clamp(2.5rem, 9vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .logo-name { color: var(--ink); }
+  .logo-sub {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .tagline {
+    font-size: clamp(1rem, 2.6vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 34rem;
+    text-wrap: pretty;
+  }
+
+  .developer {
+    font-size: 0.875rem;
+    color: var(--ink-faint);
+  }
+
+  .buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.75rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+    color: #0a0a0d;
+    border: none;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(255, 90, 60, 0.28);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .btn-icon { width: 20px; height: 20px; flex: none; }
+
+  /* Üç adımlık kısa anlatım. Uygulamanın gerçekte yaptığı iş bu:
+     bir selfie, bir stil, hazır kareler. */
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+    max-width: 46rem;
+  }
+  .step {
+    flex: 1 1 12rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    padding: 1.125rem 1.25rem;
+    text-align: left;
+  }
+  .step-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .step-title {
+    margin-top: 0.4rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  .step-text {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  footer {
+    padding: 1.875rem 1.25rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .footer-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.25s ease;
+  }
+  .footer-links a:hover { color: var(--ink); }
+
+  .copyright {
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 600px) {
+    .lines::before { left: 8%; }
+    .lines::after { right: 8%; }
+    .buttons { flex-direction: column; width: 100%; max-width: 18rem; }
+    .btn { justify-content: center; }
+    .footer-links { gap: 1.25rem; }
+  }
+</style>
+</head>
+
+<body>
+<div class="lines"></div>
+
+<main class="container">
+  <h1 class="logo">
+    <span class="logo-name">You</span> <span class="logo-sub">Profil Resmi Oluştur</span>
+  </h1>
+
+  <p class="tagline">
+    Tek bir selfie yükle, sana benzeyen onlarca profil fotoğrafı al. Yapay zekâ destekli
+    fotoğraf stüdyosu, cebinde.
+  </p>
+
+  <p class="developer">Developed by TAHA YASIN DOGUKAN</p>
+
+  <div class="buttons">
+    <!-- App Store bağlantısı: uygulama yayına alınınca href'i
+         https://apps.apple.com/app/id<APP_ID> ile değiştir. -->
+    <a href="#" class="btn btn-primary">
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+      </svg>
+      App Store'dan İndir
+    </a>
+
+    <a href="mailto:taydo.app@gmail.com" class="btn btn-secondary">
+      E-posta ile İletişim
+    </a>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <p class="step-num">01</p>
+      <p class="step-title">Selfie'ni yükle</p>
+      <p class="step-text">Net bir yüz fotoğrafı yeterli. Fotoğrafın sunucularımızda saklanmaz.</p>
+    </div>
+    <div class="step">
+      <p class="step-num">02</p>
+      <p class="step-title">Tarzını seç</p>
+      <p class="step-text">Sahne, kıyafet ve saç stili seçenekleri arasından sana uyanı seç.</p>
+    </div>
+    <div class="step">
+      <p class="step-num">03</p>
+      <p class="step-title">Fotoğraflarını al</p>
+      <p class="step-text">Saniyeler içinde hazır. Beğendiklerini galerine kaydet.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <nav class="footer-links">
+    <a href="https://docs.google.com/document/d/1pW1nTnO5MCgQg86pnWyy5tDeVBM47CA_HwAVuErQIM4/preview"
+       target="_blank" rel="noopener noreferrer">Gizlilik Politikası</a>
+    <a href="https://docs.google.com/document/d/1P1qJwhH1lOwKwK-EWPaWuk_yGoCKmV0TegbalpsU7Ww/preview"
+       target="_blank" rel="noopener noreferrer">Kullanım Koşulları</a>
+    <a href="mailto:taydo.app@gmail.com">Destek</a>
+  </nav>
+
+  <p class="copyright">&copy; 2026 TAHA YASIN DOGUKAN. Tüm hakları saklıdır.</p>
+</footer>
+</body>
+</html>
